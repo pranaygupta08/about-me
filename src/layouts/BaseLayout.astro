@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${site.name} — ${site.role}`,
+  description = site.intro,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const homeUrl = withBase('/');
+const projectsUrl = withBase('/projects');
+const blogUrl = withBase('/blog');
+const isActive = (target: string) =>
+  target === homeUrl ? pathname === homeUrl || pathname === homeUrl.slice(0, -1) : pathname.startsWith(target);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={homeUrl} class="brand" aria-label={site.name}>
+          <span class="brand-mark">{site.initials}</span>
+          <span>{site.name}</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href={homeUrl} class={isActive(homeUrl) ? 'active' : ''}>Home</a>
+          <a href={projectsUrl} class={isActive(projectsUrl) ? 'active' : ''}>Projects</a>
+          <a href={blogUrl} class={isActive(blogUrl) ? 'active' : ''}>Writing</a>
+          <a href={withBase('/#about')}>About</a>
+          <a href={site.resume} target="_blank" rel="noopener noreferrer">Resume ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} {site.name}. Built with Astro.</span>
+        <div class="footer-links">
+          <a href={`mailto:${site.email}`}>Email</a>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={site.resume} target="_blank" rel="noopener noreferrer">Resume</a>
+          <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

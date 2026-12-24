@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../utils/url';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort();
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+---
+
+<BaseLayout title={`Projects — ${site.name}`} description="Case studies and technical program management projects.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Portfolio</p>
+      <h1>Projects & Case Studies</h1>
+      <p>
+        Deep dives into how I structure programs, improve cross-functional workflows, and turn messy operational problems into scalable systems.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 2.25rem;">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter projects by tag">
+        <button class="filter-chip active" data-tag="all">All</button>
+        {allTags.map((tag) => (
+          <button class="filter-chip" data-tag={tag}>{tag}</button>
+        ))}
+      </div>
+
+      <div class="grid-2" id="projects-grid">
+        {projects.map((project) => (
+          <a
+            href={withBase(`/projects/${project.id}`)}
+            class="card filter-item"
+            data-tags={project.data.tags.join('|')}
+          >
+            <div class="card-meta">
+              <span>{project.data.status}</span>
+              <time datetime={project.data.date.toISOString()}>
+                {formatDate(project.data.date)}
+              </time>
+            </div>
+            <h2 class="card-title">{project.data.title}</h2>
+            <p class="card-summary">{project.data.summary}</p>
+            <div class="card-footer">
+              <div class="tags">
+                {project.data.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+              <span class="arrow">Read →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
+    const items = document.querySelectorAll<HTMLElement>('.filter-item');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tag ?? 'all';
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags ?? '').split('|');
+          item.style.display = tag === 'all' || tags.includes(tag) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

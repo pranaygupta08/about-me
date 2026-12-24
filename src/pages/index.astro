@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { withBase } from '../utils/url';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container">
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{site.role}</span>
+      </div>
+      <h1>{site.tagline}</h1>
+      <p>{site.intro}</p>
+      <div class="btn-row">
+        <a href={withBase('/projects')} class="btn btn-primary">Explore Projects →</a>
+        <a href={`mailto:${site.email}`} class="btn">Email Me</a>
+        <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="btn">LinkedIn ↗</a>
+        <a href={site.resume} target="_blank" rel="noopener noreferrer" class="btn">Resume ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Selected Work</p>
+          <h2 class="section-title">Projects & Case Studies</h2>
+        </div>
+        <a href={withBase('/projects')} class="section-link">View all →</a>
+      </div>
+
+      <div class="grid-2">
+        {projects.map((project) => (
+          <a href={withBase(`/projects/${project.id}`)} class="card">
+            <div class="card-meta">
+              <span>{project.data.status}</span>
+              <time datetime={project.data.date.toISOString()}>
+                {formatDate(project.data.date)}
+              </time>
+            </div>
+            <h3 class="card-title">{project.data.title}</h3>
+            <p class="card-summary">{project.data.summary}</p>
+            <div class="card-footer">
+              <div class="tags">
+                {project.data.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+              <span class="arrow">Read →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="writing">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Notes & Essays</p>
+          <h2 class="section-title">Writing</h2>
+        </div>
+        <a href={withBase('/blog')} class="section-link">All posts →</a>
+      </div>
+
+      <div class="post-list">
+        {posts.map((post) => (
+          <a href={withBase(`/blog/${post.id}`)} class="post-row">
+            <div class="post-date">
+              <time datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+              {post.data.readingTime && (
+                <div style="margin-top: 0.25rem;">{post.data.readingTime}</div>
+              )}
+            </div>
+            <div>
+              <h3 class="post-title">{post.data.title}</h3>
+              <p class="post-summary">{post.data.summary}</p>
+              <div class="tags">
+                {post.data.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Background</p>
+          <h2 class="section-title">About</h2>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {site.aboutHighlights.map((item) => (
+          <div class="card">
+            <h3 class="card-title">{item.title}</h3>
+            <p class="card-summary" style="margin-bottom: 0;">{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

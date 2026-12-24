@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../utils/url';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+---
+
+<BaseLayout title={`Writing — ${site.name}`} description="Essays and reflections on program management, leadership, and mentorship.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Writing</p>
+      <h1>Notes & Essays</h1>
+      <p>
+        Thoughts on program management, certifications, mentorship, and navigating career decisions in tech.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 2.25rem;">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter posts by tag">
+        <button class="filter-chip active" data-tag="all">All</button>
+        {allTags.map((tag) => (
+          <button class="filter-chip" data-tag={tag}>{tag}</button>
+        ))}
+      </div>
+
+      <div class="post-list">
+        {posts.map((post) => (
+          <a
+            href={withBase(`/blog/${post.id}`)}
+            class="post-row filter-item"
+            data-tags={post.data.tags.join('|')}
+          >
+            <div class="post-date">
+              <time datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+              {post.data.readingTime && (
+                <div style="margin-top: 0.25rem;">{post.data.readingTime}</div>
+              )}
+            </div>
+            <div>
+              <h2 class="post-title">{post.data.title}</h2>
+              <p class="post-summary">{post.data.summary}</p>
+              <div class="tags">
+                {post.data.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
+    const items = document.querySelectorAll<HTMLElement>('.filter-item');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tag ?? 'all';
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
+        items.forEach((item) => {
+          const tags = (item.dataset.tags ?? '').split('|');
+          item.style.display = tag === 'all' || tags.includes(tag) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

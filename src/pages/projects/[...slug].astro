@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<BaseLayout title={`${project.data.title} — ${site.name}`} description={project.data.summary}>
+  <article class="container">
+    <div class="article-wrap">
+      <a href={withBase('/projects')} class="back-link">← Back to Projects</a>
+
+      <header class="article-header">
+        <p class="eyebrow">{project.data.status}</p>
+        <h1>{project.data.title}</h1>
+        <div class="article-meta">
+          <time datetime={project.data.date.toISOString()}>{formatDate(project.data.date)}</time>
+          {project.data.role && <span>Role: {project.data.role}</span>}
+        </div>
+        <div class="tags">
+          {project.data.tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
