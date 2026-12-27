@@ -9,7 +9,7 @@ interface Props {
 }
 
 const {
-  title = `${site.name} — ${site.role}`,
+  title = `${site.name} — ${site.role} at ${site.company}`,
   description = site.intro,
 } = Astro.props;
 
@@ -19,9 +19,36 @@ const projectsUrl = withBase('/projects');
 const blogUrl = withBase('/blog');
 const resumeUrl = withBase(site.resumePath);
 const canonicalUrl = new URL(pathname, Astro.site).toString();
+const siteRootUrl = new URL(homeUrl, Astro.site).toString();
 const ogImageUrl = new URL(withBase('/pranay-portrait.jpg'), Astro.site).toString();
+const isHome = pathname === homeUrl || pathname === homeUrl.slice(0, -1);
 const isActive = (target: string) =>
-  target === homeUrl ? pathname === homeUrl || pathname === homeUrl.slice(0, -1) : pathname.startsWith(target);
+  target === homeUrl ? isHome : pathname.startsWith(target);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: siteRootUrl,
+  image: ogImageUrl,
+  description: site.intro,
+  jobTitle: site.role,
+  worksFor: {
+    '@type': 'Organization',
+    name: site.company,
+  },
+  alumniOf: site.education.map((edu) => ({
+    '@type': 'CollegeOrUniversity',
+    name: edu.school,
+  })),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'San Jose',
+    addressRegion: 'CA',
+    addressCountry: 'US',
+  },
+  sameAs: [site.linkedin, site.github, site.adplist],
+};
 ---
 
 <!doctype html>
@@ -31,7 +58,14 @@ const isActive = (target: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
     <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="robots" content="index, follow" />
+
+    {isHome && (
+      <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    )}
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
